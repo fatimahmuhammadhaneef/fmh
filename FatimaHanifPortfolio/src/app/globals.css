@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+/*
+ * STRICT PALETTE — Tailwind's default colours are removed, so only these five exist.
+ * Lighter/darker variants come from opacity only (e.g. text-ink/70, bg-sage/30).
+ */
+@theme {
+  --color-*: initial;
+  --color-ink: #142b2f;
+  --color-teal: #117480;
+  --color-clay: #ec7e4a;
+  --color-sage: #97d8c6;
+  --color-cream: #fbf8f1;
+}
+
+@theme inline {
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-clay);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .surface-dark :focus-visible {
+    outline-color: var(--color-sage);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 72rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .surface-dark {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+  }
+
+  /* Faint dot grid — hero & contact only. */
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 11%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .surface-dark.bg-dots {
+    background-image: radial-gradient(color-mix(in srgb, var(--color-sage) 12%, transparent) 1px, transparent 1px);
+  }
+
+  /* Hero only: the dot grid fades out toward the edges instead of ending in a hard line. */
+  .hero-dots {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-dots::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 11%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 85% 75% at 40% 40%, var(--color-ink) 35%, transparent 80%);
+  }
+
+  /* Card head: teal glow + concentric rings radiating from the icon; rings widen when the card is hovered. */
+  .card-rings {
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(
+        circle at 50% var(--ring-y, 38%),
+        color-mix(in srgb, var(--color-teal) 55%, transparent),
+        transparent 58%
+      ),
+      repeating-radial-gradient(
+        circle at 50% var(--ring-y, 38%),
+        transparent 0 26px,
+        color-mix(in srgb, var(--color-sage) 11%, transparent) 26px 27px
+      );
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    transition: background-size 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* The palette as a moving edge: teal → sage → clay, sliding on hover. */
+  .card-wave,
+  .card-wave-y {
+    background-image: linear-gradient(
+      var(--wave-dir, 90deg),
+      var(--color-teal),
+      var(--color-sage),
+      var(--color-clay),
+      var(--color-sage),
+      var(--color-teal)
+    );
+    background-size: 200% 100%;
+    transition: background-position 0.9s ease;
+  }
+  .card-wave-y {
+    --wave-dir: 180deg;
+    background-size: 100% 200%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .group:hover .card-rings {
+      background-size: 116% 116%;
+    }
+    .group:hover .card-wave {
+      background-position: 100% 0;
+    }
+    .group:hover .card-wave-y {
+      background-position: 0 100%;
+    }
+  }
+
+  .text-h1 {
+    font-size: clamp(2.6rem, 6vw, 5.25rem);
+  }
+  .text-h2 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .prose-measure {
+    max-width: 68ch;
+  }
+}
+
+/* ---------- Services rail (Home, ui.md §6.10) — six colour panels, CSS only ----------
+   Below lg every panel is open (touch has no hover). From lg the panels sit in one row: the hovered or
+   focused one widens and shows its detail; with nothing hovered, the first panel stays open. */
+.svc-closed {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .svc-rail {
+    display: flex;
+    gap: 0.75rem;
+    height: 32rem;
+  }
+  .svc-panel {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  .svc-open {
+    width: 21rem;
+    flex-shrink: 0;
+    opacity: 0;
+  }
+  .svc-closed {
+    display: flex;
+  }
+  .svc-panel:is(:hover, :focus-within),
+  .svc-rail:not(:has(.svc-panel:hover, .svc-panel:focus-within)) .svc-panel:first-child {
+    flex-grow: 4.2;
+  }
+  .svc-panel:is(:hover, :focus-within) .svc-open,
+  .svc-rail:not(:has(.svc-panel:hover, .svc-panel:focus-within)) .svc-panel:first-child .svc-open {
+    opacity: 1;
+  }
+  .svc-panel:is(:hover, :focus-within) .svc-closed,
+  .svc-rail:not(:has(.svc-panel:hover, .svc-panel:focus-within)) .svc-panel:first-child .svc-closed {
+    opacity: 0;
+  }
+}
+@media (min-width: 80rem) {
+  .svc-open {
+    width: 25rem;
+  }
+}
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .svc-panel {
+    transition: flex-grow 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .svc-open,
+  .svc-closed {
+    transition: opacity 220ms ease;
+  }
+  /* Closing: the detail leaves at once, and the vertical label returns only once the panel has narrowed. */
+  .svc-closed {
+    transition-delay: 300ms;
+  }
+  /* Opening: the label leaves at once, and the detail fades in once the panel has mostly widened. */
+  .svc-panel:is(:hover, :focus-within) .svc-open,
+  .svc-rail:not(:has(.svc-panel:hover, .svc-panel:focus-within)) .svc-panel:first-child .svc-open {
+    transition-delay: 200ms;
+  }
+  .svc-panel:is(:hover, :focus-within) .svc-closed,
+  .svc-rail:not(:has(.svc-panel:hover, .svc-panel:focus-within)) .svc-panel:first-child .svc-closed {
+    transition-delay: 0ms;
+  }
+  .svc-peek {
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .svc-panel:is(:hover, :focus-within) .svc-peek {
+    transform: translateY(-0.75rem) rotate(-1.5deg);
+  }
+}
+
+/* ---------- Agent trace (hero) — pure CSS sequencing ---------- */
+@keyframes trace-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes node-on {
+  to {
+    fill: var(--node-color);
+    stroke: var(--node-color);
+  }
+}
+
+@keyframes edge-on {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.trace-step {
+  animation: trace-in 0.45s ease-out both;
+  animation-delay: calc(var(--i) * 0.85s + 0.3s);
+}
+
+.trace-node {
+  fill: transparent;
+  animation: node-on 0.35s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.85s + 0.3s);
+}
+
+.trace-edge {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: edge-on 0.5s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.85s + 0.1s);
+}
+
+.cursor-blink {
+  animation: blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-step,
+  .trace-node,
+  .trace-edge {
+    animation: none;
+  }
+  .trace-node {
+    fill: var(--node-color);
+    stroke: var(--node-color);
+  }
+  .trace-edge {
+    stroke-dashoffset: 0;
+  }
+  .cursor-blink {
+    animation: none;
+  }
+}
+
+/* ---------- Hero stage: rings widen once, proof badges fade up in turn ---------- */
+@keyframes rings-in {
+  from {
+    background-size: 70% 70%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rings-enter {
+    animation: rings-in 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .fade-up {
+    animation: trace-in 0.5s ease-out both;
+    animation-delay: calc(var(--i, 0) * 120ms + 400ms);
+  }
+}
+
+/* Scrollable rows (stepper on tablets) keep the scroll but hide the bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Scroll reveal (progressive enhancement, no JS) ---------- */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+/* ---------- Print (resume) ---------- */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: var(--color-cream) !important;
+    font-size: 11pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-flat {
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  a {
+    text-decoration: none !important;
+  }
+}

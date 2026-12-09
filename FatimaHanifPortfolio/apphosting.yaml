@@ -1,0 +1,32 @@
+# Firebase App Hosting config (only used if you deploy with App Hosting instead of Vercel).
+# firebase-admin picks up default credentials automatically on App Hosting — no service-account key needed.
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+
+env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://fatimahanif.dev
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: CONTACT_NOTIFY_EMAIL
+    value: FatimaMuhammadHanif@outlook.com
+    availability:
+      - RUNTIME
+  # /ask (ui.md §10): uncomment to switch it on. Pages read ASK_ENABLED at build time, so it needs BUILD too.
+  # Store the key first: firebase apphosting:secrets:set ask-api-key
+  # - variable: ASK_ENABLED
+  #   value: "true"
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+  # - variable: ASK_API_KEY
+  #   secret: ask-api-key
+  #   availability:
+  #     - BUILD
+  #     - RUNTIME
+  # - variable: ASK_MONTHLY_CAP
+  #   value: "500"
+  #   availability:
+  #     - RUNTIME
