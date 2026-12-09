@@ -37,6 +37,9 @@ Messages land in the `messages` collection. Without credentials the form tells v
 
 - **Vercel (recommended):** import the repo, add the env vars from `.env.example`, set `NEXT_PUBLIC_SITE_URL` to
   the final domain, deploy.
+- **Netlify:** `netlify.toml` at the repo root points the build at this folder; Netlify detects Next.js and
+  runs it with its Next.js runtime. Add the env vars from `.env.example` in the Netlify UI. If
+  `NEXT_PUBLIC_SITE_URL` is unset, the site's Netlify URL is used for canonical links and the sitemap.
 - **Firebase App Hosting:** `firebase init apphosting`, then connect the GitHub repo. `apphosting.yaml` is included;
   firebase-admin uses default credentials there, so no key is needed.
 
