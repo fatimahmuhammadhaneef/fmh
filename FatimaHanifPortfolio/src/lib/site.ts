@@ -1,4 +1,5 @@
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fatimahanif.dev").replace(/\/$/, "");
+// Falls back to the URL Netlify provides (the production URL of the site) when NEXT_PUBLIC_SITE_URL is unset.
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "https://fatimahanif.dev").replace(/\/$/, "");
 
 const mediaBase = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL ?? "").replace(/\/$/, "");
 
